@@ -21,7 +21,7 @@ func TestTagTrackM4A(t *testing.T) {
 	if err != nil {
 		t.Skip("FFmpeg is not installed")
 	}
-	run := func(args ...string) []byte {
+	run := func(t *testing.T, args ...string) []byte {
 		t.Helper()
 		cmd := exec.Command(ffmpeg, append([]string{"-nostdin", "-v", "error"}, args...)...)
 		var stderr bytes.Buffer
@@ -56,7 +56,7 @@ func TestTagTrackM4A(t *testing.T) {
 		t.Run(path[1:], func(t *testing.T) {
 			root := t.TempDir()
 			input, output := filepath.Join(root, "input.m4a"), filepath.Join(root, "output.m4a")
-			run("-f", "lavfi", "-i", "sine=frequency=997:sample_rate=44100:duration=0.3",
+			run(t, "-f", "lavfi", "-i", "sine=frequency=997:sample_rate=44100:duration=0.3",
 				"-c:a", "aac", "-movflags", "+faststart", "-metadata", "title=Old title", input)
 			before, err := os.ReadFile(input)
 			if err != nil {
@@ -92,7 +92,7 @@ func TestTagTrackM4A(t *testing.T) {
 				t.Fatal(err)
 			}
 			pcm := func(file string) []byte {
-				return run("-xerror", "-i", file, "-map", "0:a:0", "-f", "s16le", "-acodec", "pcm_s16le", "-")
+				return run(t, "-xerror", "-i", file, "-map", "0:a:0", "-f", "s16le", "-acodec", "pcm_s16le", "-")
 			}
 			if want := pcm(input); len(want) == 0 || !bytes.Equal(pcm(output), want) {
 				t.Fatal("decoded PCM changed during metadata rewrite")
@@ -102,7 +102,7 @@ func TestTagTrackM4A(t *testing.T) {
 
 	t.Run("fragmented write rejected", func(t *testing.T) {
 		input := filepath.Join(t.TempDir(), "fragmented.m4a")
-		run("-f", "lavfi", "-i", "sine=frequency=997:duration=0.3",
+		run(t, "-f", "lavfi", "-i", "sine=frequency=997:duration=0.3",
 			"-c:a", "aac", "-movflags", "+empty_moov+frag_keyframe", input)
 		before, err := os.ReadFile(input)
 		if err != nil {

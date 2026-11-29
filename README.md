@@ -47,6 +47,13 @@ and independently decode the completed MP3. They also round-trip text and
 cover art in generated AAC/M4A and verify that retagging leaves decoded audio
 unchanged. The metadata fallback tests do not need real Spotify credentials.
 
+For the same fail-closed check as the **Required audio verification** CI job,
+run `go run ./cmd/verify-audio` from `server/` with FFmpeg (AAC and libmp3lame)
+on PATH. Unlike ordinary local tests, this command fails if FFmpeg or a fixture
+is unavailable, any selected test skips, or any required test case does not
+run and pass. It uses generated audio and a local test server, not real tracks
+or external accounts.
+
 A native server can use `ECHO_CONFIG` to specify a YAML configuration path
 and defaults to `127.0.0.1:50999`. Keep that listen address local: the
 prototype is not an authenticated public service.
